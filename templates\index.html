@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ t('app_title') }}</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6.5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts Plus Jakarta Sans & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KrishiMitra Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/krishimitra.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/km-motion.css') }}">
+
+    <style>
+        .landing-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.14);
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            transition: box-shadow 0.3s ease;
+        }
+        .landing-nav.scrolled {
+            box-shadow: 0 10px 30px -10px rgba(7, 41, 22, 0.14);
+        }
+
+        /* Hero Section */
+        .landing-hero {
+            background: radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+                        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.16), transparent 45%),
+                        linear-gradient(135deg, #051f11 0%, #09341c 55%, #072916 100%);
+            color: #ffffff;
+            padding: 72px 0 84px;
+            position: relative;
+            overflow: hidden;
+        }
+        #kmHeroCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .hero-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 16px;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.38);
+            backdrop-filter: blur(10px);
+        }
+        .hero-stat-chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px 16px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .hero-stat-chip:hover {
+            transform: translateY(-4px);
+            border-color: rgba(52, 211, 153, 0.5);
+        }
+
+        /* Interactive Live Command Center Mockup */
+        .hero-command-card {
+            background: rgba(8, 36, 20, 0.78);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            border-radius: 24px;
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.55), 0 0 40px rgba(16, 185, 129, 0.16);
+            position: relative;
+            z-index: 2;
+        }
+        .sim-tab-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a7f3d0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .sim-tab-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+            color: #ffffff;
+        }
+        .sim-tab-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.55);
+        }
+        .sim-stage {
+            background: rgba(4, 20, 11, 0.72);
+            border: 1px solid rgba(52, 211, 153, 0.18);
+            border-radius: 18px;
+            padding: 20px;
+            min-height: 270px;
+            position: relative;
+            overflow: hidden;
+        }
+        .sim-panel {
+            display: none;
+            animation: kmFadeIn 0.35s ease forwards;
+        }
+        .sim-panel.active {
+            display: block;
+        }
+
+        /* Leaf Scanner Visual */
+        .leaf-scan-box {
+            position: relative;
+            width: 145px;
+            height: 145px;
+            border-radius: 20px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.24), rgba(6, 33, 18, 0.9));
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .leaf-scan-box::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border: 1px dashed rgba(52, 211, 153, 0.35);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+
+        /* Radar Visual */
+        .ndvi-radar {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 2px solid rgba(52, 211, 153, 0.4);
+            background:
+                radial-gradient(circle, transparent 32%, rgba(52, 211, 153, 0.15) 33%, transparent 34%),
+                radial-gradient(circle, transparent 64%, rgba(52, 211, 153, 0.15) 65%, transparent 66%),
+                rgba(6, 33, 18, 0.85);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        /* Bento Feature Cards */
+        .km-bento-card {
+            background: #ffffff;
+            border: 1px solid var(--km-border);
+            border-radius: 22px;
+            padding: 28px;
+            height: 100%;
+            box-shadow: var(--km-shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+        }
+        .km-bento-card:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 20px 40px -15px rgba(7, 41, 22, 0.14);
+            color: inherit;
+        }
+        .km-bento-visual {
+            background: #f4faf6;
+            border: 1px solid #e1f2e7;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-top: 18px;
+        }
+        .feature-icon-box {
+            width: 54px;
+            height: 54px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            transition: transform 0.35s var(--km-motion-ease);
+        }
+        .km-bento-card:hover .feature-icon-box {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        /* Interactive Stepper */
+        .step-pill-btn {
+            text-align: left;
+            background: #ffffff;
+            border: 1px solid var(--km-border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            width: 100%;
+            transition: all 0.28s var(--km-motion-ease);
+            cursor: pointer;
+        }
+        .step-pill-btn:hover {
+            border-color: #6ee7b7;
+            transform: translateX(4px);
+        }
+        .step-pill-btn.active {
+            background: linear-gradient(135deg, #ecfdf5, #ffffff);
+            border-color: #10b981;
+            box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.25);
+        }
+        .step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+        .step-pill-btn.active .step-num {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .step-preview-panel {
+            background: linear-gradient(135deg, #072916 0%, #0f5132 100%);
+            border-radius: 24px;
+            padding: 32px;
+            color: #ffffff;
+            min-height: 310px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 24px 48px -15px rgba(7, 41, 22, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        @media (max-width: 767.98px) {
+            .landing-nav { padding: 10px 0; }
+            .landing-hero { padding: 40px 0 54px; }
+            .landing-hero h1 { font-size: clamp(1.75rem, 6.5vw, 2.4rem); }
+            .hero-stat-chip { padding: 10px 8px; border-radius: 12px; }
+            .hero-stat-chip .fs-4 { font-size: 1.05rem !important; }
+            .hero-stat-chip small { font-size: 0.68rem; }
+            .hero-command-card { padding: 14px; border-radius: 18px; }
+            .sim-tab-btn { padding: 6px 10px; font-size: 0.72rem; }
+            .sim-stage { padding: 14px; min-height: 220px; }
+            .leaf-scan-box, .ndvi-radar { width: 112px; height: 112px; }
+            .km-bento-card { padding: 20px; }
+            .step-preview-panel { padding: 22px; min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="km-scroll-progress" id="kmScrollProgress"></div>
+
+<!-- Landing Glassmorphic Navbar -->
+<nav class="landing-nav" id="landingNav">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
+            <div class="km-brand-logo-icon" style="width: 36px; height: 36px; font-size: 1.1rem;">
+                <i class="fa-solid fa-leaf"></i>
+            </div>
+            <div>
+                <span class="fs-5 fw-extrabold text-dark d-block lh-1" style="letter-spacing:-0.5px;">{{ t('brand_name') }}</span>
+                <small class="text-success fw-semibold d-none d-sm-block" style="font-size: 0.7rem;">Precision AgTech AI</small>
+            </div>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <!-- Language Selector -->
+            <div class="km-lang-pill" title="{{ t('select_language') }}">
+                <a href="{{ url_for('set_language', lang_code='mr') }}" class="{% if current_lang == 'mr' %}active{% endif %}">मराठी</a>
+                <a href="{{ url_for('set_language', lang_code='en') }}" class="{% if current_lang == 'en' %}active{% endif %}">EN</a>
+                <a href="{{ url_for('set_language', lang_code='hi') }}" class="{% if current_lang == 'hi' %}active{% endif %}">हिंदी</a>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-km-primary btn-sm px-3 py-2">
+                    <i class="fa-solid fa-gauge-high me-1"></i> {{ t('dashboard') }}
+                </a>
+            {% else %}
+                <button type="button" class="btn btn-km-outline btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#homeAuthModal" onclick="openHomeAuthTab('login')">
+                    <i class="fa-solid fa-right-to-bracket me-1"></i> {{ t('login') }}
+                </button>
+                <button type="button" class="btn btn-km-primary btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#homeAuthModal" onclick="openHomeAuthTab('register')">
+                    <i class="fa-solid fa-user-plus me-1"></i> {{ t('register') }}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Interactive Hero Section -->
+<section class="landing-hero">
+    <canvas id="kmHeroCanvas" aria-hidden="true"></canvas>
+
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center g-5">
+            <!-- Left: Kinetic Headline & Live Stats -->
+            <div class="col-lg-6">
+                <div class="hero-badge-pill mb-4">
+                    <span class="km-live-dot"></span>
+                    <span class="text-white fw-bold small">{{ t('brand_tagline') }}</span>
+                </div>
+
+                <h1 class="display-4 fw-extrabold mb-3 text-white" style="line-height: 1.12; letter-spacing: -0.03em;">
+                    {{ t('hero_title') }}
+                </h1>
+
+                <p class="lead mb-4 text-white-50" style="font-size: 1.08rem; line-height: 1.65;">
+                    {{ t('hero_subtitle') }}
+                </p>
+
+                <div class="d-flex gap-3 flex-wrap mb-5">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-km-primary btn-lg px-4 py-3 shadow-lg fs-6">
+                            <i class="fa-solid fa-arrow-right me-2"></i> {{ t('dashboard') }}
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-km-primary btn-lg px-4 py-3 shadow-lg fs-6">
+                            <i class="fa-solid fa-rocket me-2"></i> {{ t('get_started') }}
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4 py-3 fs-6">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> {{ t('login') }}
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Animated Counters -->
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="hero-stat-chip">
+                            <div class="fs-4 fw-extrabold text-white" data-count="98.4" data-decimals="1" data-suffix="%">0%</div>
+                            <small class="text-white-50 d-block">AI Accuracy</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-chip">
+                            <div class="fs-4 fw-extrabold text-warning" data-count="38" data-suffix="+">0+</div>
+                            <small class="text-white-50 d-block">Crop Diseases</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-chip">
+                            <div class="fs-4 fw-extrabold text-info" data-count="3" data-suffix=" Lang">0</div>
+                            <small class="text-white-50 d-block">MR / EN / HI</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Interactive Live AI Command Center -->
+            <div class="col-lg-6">
+                <div class="hero-command-card" data-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="km-live-dot"></span>
+                            <span class="fw-bold small text-white">Live AI Command Preview</span>
+                        </div>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1" style="font-size:0.7rem;">Interactive</span>
+                    </div>
+
+                    <!-- Interactive Simulation Tabs -->
+                    <div class="d-flex flex-wrap gap-2 mb-3" id="heroSimTabs">
+                        <button type="button" class="sim-tab-btn active" data-sim="scan">
+                            <i class="fa-solid fa-microscope me-1"></i> Leaf Scan
+                        </button>
+                        <button type="button" class="sim-tab-btn" data-sim="satellite">
+                            <i class="fa-solid fa-satellite-dish me-1"></i> Satellite NDVI
+                        </button>
+                        <button type="button" class="sim-tab-btn" data-sim="market">
+                            <i class="fa-solid fa-chart-line me-1"></i> Mandi Pulse
+                        </button>
+                        <button type="button" class="sim-tab-btn" data-sim="chat">
+                            <i class="fa-solid fa-robot me-1"></i> AI Voice
+                        </button>
+                    </div>
+
+                    <!-- Simulation Stage -->
+                    <div class="sim-stage">
+                        <!-- Panel 1: Leaf Scan -->
+                        <div class="sim-panel active" id="sim-scan">
+                            <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+                                <div class="leaf-scan-box">
+                                    <i class="fa-solid fa-leaf text-success" id="simCropIcon" style="font-size: 4rem; filter: drop-shadow(0 0 12px rgba(52,211,153,0.5));"></i>
+                                    <div class="km-laser-line"></div>
+                                </div>
+                                <div class="flex-grow-1 w-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="badge bg-warning text-dark fw-bold" id="simCropBadge">Tomato Leaf</span>
+                                        <span class="text-success fw-bold small" id="simCropConf">96.8% Match</span>
+                                    </div>
+                                    <h5 class="text-white fw-bold mb-1" id="simDiseaseName">Early Blight Detected</h5>
+                                    <p class="text-white-50 small mb-3" id="simDiseaseTip">Organic Neem + Copper spray recommended within 48h.</p>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 sim-crop-switch" data-crop="tomato">Tomato</button>
+                                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 sim-crop-switch" data-crop="wheat">Wheat</button>
+                                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3 sim-crop-switch" data-crop="rice">Rice</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Satellite NDVI -->
+                        <div class="sim-panel" id="sim-satellite">
+                            <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+                                <div class="ndvi-radar">
+                                    <div class="km-radar-sweep"></div>
+                                    <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                        <div class="fw-extrabold text-white fs-5">0.78</div>
+                                        <div style="font-size:0.65rem; color:#6ee7b7;">AVG NDVI</div>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 w-100">
+                                    <h6 class="text-white fw-bold mb-2">Sentinel-2 Farm Health Zones</h6>
+                                    <div class="mb-2">
+                                        <div class="d-flex justify-content-between small text-white-50 mb-1"><span>Zone A (Healthy)</span><span class="text-success fw-bold">74%</span></div>
+                                        <div class="progress" style="height:7px; background:rgba(255,255,255,0.1);"><div class="progress-bar bg-success" style="width:74%"></div></div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <div class="d-flex justify-content-between small text-white-50 mb-1"><span>Zone B (Moderate)</span><span class="text-warning fw-bold">19%</span></div>
+                                        <div class="progress" style="height:7px; background:rgba(255,255,255,0.1);"><div class="progress-bar bg-warning" style="width:19%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-white-50 mb-1"><span>Zone C (Stress Alert)</span><span class="text-danger fw-bold">7%</span></div>
+                                        <div class="progress" style="height:7px; background:rgba(255,255,255,0.1);"><div class="progress-bar bg-danger" style="width:7%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Mandi Forecast -->
+                        <div class="sim-panel" id="sim-market">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="text-white-50 small">Nashik APMC • Tomato</span>
+                                    <h4 class="text-white fw-extrabold mb-0">₹2,250 <small class="fs-6 text-success fw-bold">+6.4% ↑</small></h4>
+                                </div>
+                                <span class="badge bg-success rounded-pill px-3 py-2">7-Day AI Bullish</span>
+                            </div>
+                            <svg viewBox="0 0 360 110" class="w-100 mt-2" style="height:120px;">
+                                <defs>
+                                    <linearGradient id="mandiGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/>
+                                        <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M10,85 Q60,78 100,62 T190,48 T275,28 T350,18 L350,105 L10,105 Z" fill="url(#mandiGrad)"/>
+                                <path d="M10,85 Q60,78 100,62 T190,48 T275,28 T350,18" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>
+                                <circle cx="350" cy="18" r="5" fill="#fbbf24"/>
+                            </svg>
+                            <div class="text-white-50 small">Best sell window predicted in <strong class="text-white">4 days</strong>.</div>
+                        </div>
+
+                        <!-- Panel 4: AI Assistant -->
+                        <div class="sim-panel" id="sim-chat">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge bg-info text-dark fw-bold">Marathi • Hindi • English</span>
+                                <div class="km-wave-bars d-flex align-items-center gap-1">
+                                    <span style="animation-delay:0s"></span>
+                                    <span style="animation-delay:0.15s"></span>
+                                    <span style="animation-delay:0.3s"></span>
+                                    <span style="animation-delay:0.45s"></span>
+                                    <span style="animation-delay:0.2s"></span>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-3 mb-2" style="background: rgba(255,255,255,0.08);">
+                                <small class="text-white-50 d-block mb-1">Farmer Query:</small>
+                                <span class="text-white small fw-semibold">"माझ्या टोमॅटोच्या पानांवर पिवळे डाग आहेत, काय उपाय करावा?"</span>
+                            </div>
+                            <div class="p-3 rounded-3" style="background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.3);">
+                                <small class="text-success fw-bold d-block mb-1"><i class="fa-solid fa-robot me-1"></i> KrishiMitra AI:</small>
+                                <span class="text-white small">निंबोळी अर्क (5%) फवारणी करा आणि पाण्याचा निचरा तपासा.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Scrolling Marquee Ticker -->
+<div class="km-marquee-wrap">
+    <div class="km-marquee-track">
+        <span class="km-marquee-item"><i class="fa-solid fa-circle-check text-success"></i> Tomato APMC Nashik: ₹2,250/q (+6.4%)</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-satellite text-info"></i> Sentinel-2 NDVI Scan: Live Field Health</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-cloud-sun text-warning"></i> Weather Advisory: Clear Spray Window Today</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-microscope text-success"></i> CNN Leaf Diagnosis: 38+ Crop Diseases</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-landmark text-warning"></i> PM-KISAN &amp; Crop Insurance Eligibility Active</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="km-marquee-item"><i class="fa-solid fa-circle-check text-success"></i> Tomato APMC Nashik: ₹2,250/q (+6.4%)</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-satellite text-info"></i> Sentinel-2 NDVI Scan: Live Field Health</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-cloud-sun text-warning"></i> Weather Advisory: Clear Spray Window Today</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-microscope text-success"></i> CNN Leaf Diagnosis: 38+ Crop Diseases</span>
+        <span class="km-marquee-item"><i class="fa-solid fa-landmark text-warning"></i> PM-KISAN &amp; Crop Insurance Eligibility Active</span>
+    </div>
+</div>
+
+<!-- Interactive Bento Feature Showcase -->
+<section class="py-5" style="background-color: var(--km-bg);">
+    <div class="container py-4">
+        <div class="text-center mb-5 km-reveal">
+            <span class="km-live-pill mb-3"><span class="km-live-dot"></span> Interactive Modules</span>
+            <h2 class="display-6 fw-extrabold text-dark mb-2">{{ t('explore_features') }}</h2>
+            <p class="text-muted mx-auto" style="max-width: 620px;">{{ t('dash_subtitle') }}</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('detect') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-success-subtle text-success"><i class="fa-solid fa-microscope"></i></div>
+                            <span class="badge bg-success-subtle text-success rounded-pill">AI Vision</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ t('feature_ai_title') }}</h5>
+                        <p class="text-muted small mb-0">{{ t('feature_ai_desc') }}</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-success"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Instant Leaf Scan</span>
+                        <i class="fa-solid fa-arrow-right text-success"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('satellite') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-info-subtle text-info"><i class="fa-solid fa-satellite-dish"></i></div>
+                            <span class="badge bg-info-subtle text-info rounded-pill">Sentinel-2</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">Satellite NDVI Intelligence</h5>
+                        <p class="text-muted small mb-0">Draw your farm boundary on the map and monitor live vegetation &amp; moisture health zones.</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-info"><i class="fa-solid fa-map-location-dot me-1"></i> Interactive Map</span>
+                        <i class="fa-solid fa-arrow-right text-info"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('market') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-warning-subtle text-warning"><i class="fa-solid fa-chart-line"></i></div>
+                            <span class="badge bg-warning-subtle text-warning rounded-pill">ML Forecast</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ t('feature_market_title') }}</h5>
+                        <p class="text-muted small mb-0">{{ t('feature_market_desc') }}</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-warning"><i class="fa-solid fa-arrow-trend-up me-1"></i> Live APMC Rates</span>
+                        <i class="fa-solid fa-arrow-right text-warning"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('weather') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-primary-subtle text-primary"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill">Hyperlocal</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ t('feature_weather_title') }}</h5>
+                        <p class="text-muted small mb-0">{{ t('feature_weather_desc') }}</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-primary"><i class="fa-solid fa-droplet me-1"></i> Spray Advisories</span>
+                        <i class="fa-solid fa-arrow-right text-primary"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('government') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-danger-subtle text-danger"><i class="fa-solid fa-landmark"></i></div>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">Subsidies</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ t('feature_schemes_title') }}</h5>
+                        <p class="text-muted small mb-0">{{ t('feature_schemes_desc') }}</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-danger"><i class="fa-solid fa-check-double me-1"></i> Eligibility Check</span>
+                        <i class="fa-solid fa-arrow-right text-danger"></i>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ url_for('assistant') if current_user.is_authenticated else url_for('register') }}" class="km-bento-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="feature-icon-box bg-success-subtle text-success"><i class="fa-solid fa-comments"></i></div>
+                            <span class="badge bg-success-subtle text-success rounded-pill">24/7 Chat</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ t('feature_assistant_title') }}</h5>
+                        <p class="text-muted small mb-0">{{ t('feature_assistant_desc') }}</p>
+                    </div>
+                    <div class="km-bento-visual d-flex align-items-center justify-content-between">
+                        <span class="small fw-semibold text-success"><i class="fa-solid fa-microphone me-1"></i> MR / HI / EN</span>
+                        <i class="fa-solid fa-arrow-right text-success"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interactive 4-Step Workflow -->
+<section class="py-5 bg-white border-top">
+    <div class="container py-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5 km-reveal">
+                <h2 class="fw-extrabold mb-2">How KrishiMitra Works</h2>
+                <p class="text-muted mb-4">Click any step to preview the live workflow.</p>
+                <div class="d-flex flex-column gap-3" id="workflowSteps">
+                    <button type="button" class="step-pill-btn active" data-step="0">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="step-num">1</span>
+                            <div>
+                                <div class="fw-bold">Capture or Upload Crop Leaf</div>
+                                <small class="text-muted">Snap a photo directly from your phone camera.</small>
+                            </div>
+                        </div>
+                    </button>
+                    <button type="button" class="step-pill-btn" data-step="1">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="step-num">2</span>
+                            <div>
+                                <div class="fw-bold">AI Diagnosis &amp; Dual Treatment</div>
+                                <small class="text-muted">Get organic &amp; chemical remedies in seconds.</small>
+                            </div>
+                        </div>
+                    </button>
+                    <button type="button" class="step-pill-btn" data-step="2">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="step-num">3</span>
+                            <div>
+                                <div class="fw-bold">Monitor Farm via Satellite NDVI</div>
+                                <small class="text-muted">Track stress zones &amp; irrigation needs.</small>
+                            </div>
+                        </div>
+                    </button>
+                    <button type="button" class="step-pill-btn" data-step="3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="step-num">4</span>
+                            <div>
+                                <div class="fw-bold">Sell at Peak Mandi Prices</div>
+                                <small class="text-muted">Use 7-day ML price forecasts to maximize profit.</small>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-lg-7 km-reveal">
+                <div class="step-preview-panel" id="stepPreviewPanel">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-success rounded-pill px-3 py-2" id="stepPreviewBadge">STEP 01 • AI VISION</span>
+                        <i class="fa-solid fa-camera-retro fa-2x text-success" id="stepPreviewIcon"></i>
+                    </div>
+                    <div class="my-4">
+                        <h3 class="text-white fw-extrabold mb-2" id="stepPreviewTitle">Instant Leaf Photo Capture</h3>
+                        <p class="text-white-50 mb-0" id="stepPreviewDesc">Upload any leaf image and our TensorFlow model scans 38+ crop disease patterns in under 2 seconds.</p>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top border-white border-opacity-10">
+                        <span class="small text-white-50">Ready to try it live?</span>
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-km-primary btn-sm px-4">
+                                Launch App <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn btn-km-primary btn-sm px-4" data-bs-toggle="modal" data-bs-target="#homeAuthModal" onclick="openHomeAuthTab('register')">
+                                Launch App <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Navbar-Triggered Login & Registration Modal -->
+<div class="modal fade" id="homeAuthModal" tabindex="-1" aria-labelledby="homeAuthModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+            <div class="modal-header border-0 text-white px-4 py-3" style="background: linear-gradient(135deg, #062815 0%, #0d4a2b 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="km-brand-logo-icon" style="width:32px; height:32px; font-size:0.95rem;">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold mb-0 text-white" id="homeAuthModalLabel">{{ t('brand_name') }} &mdash; Farmer Access</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3 p-sm-4">
+                <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" id="homeAuthTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold rounded-3" id="homeLoginTab" data-bs-toggle="pill" data-bs-target="#homeLoginPane" type="button" role="tab">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> {{ t('login') }}
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold rounded-3" id="homeRegisterTab" data-bs-toggle="pill" data-bs-target="#homeRegisterPane" type="button" role="tab">
+                            <i class="fa-solid fa-user-plus me-1"></i> {{ t('register') }}
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Login Tab -->
+                    <div class="tab-pane fade show active" id="homeLoginPane" role="tabpanel">
+                        <form method="POST" action="{{ url_for('login') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('email') }}</label>
+                                    <input type="email" name="email" class="form-control" placeholder="farmer@krishimitra.org" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('password') }}</label>
+                                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap mt-4">
+                                <button type="submit" class="btn btn-km-primary flex-grow-1 py-2">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> {{ t('login_btn') }}
+                                </button>
+                                <a href="{{ url_for('demo_login') }}" class="btn btn-km-outline py-2 px-3 fw-bold">
+                                    <i class="fa-solid fa-bolt me-1 text-success"></i> Instant Demo Login
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Register Tab -->
+                    <div class="tab-pane fade" id="homeRegisterPane" role="tabpanel">
+                        <form method="POST" action="{{ url_for('register') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('fullname') }}</label>
+                                    <input type="text" name="fullname" class="form-control" placeholder="Ramesh Patil" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('mobile') }}</label>
+                                    <input type="tel" name="mobile" class="form-control" placeholder="98XXXXXXXX" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('email') }}</label>
+                                    <input type="email" name="email" class="form-control" placeholder="farmer@krishimitra.org" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">District</label>
+                                    <select name="district" class="form-select">
+                                        <option value="Pune" selected>Pune (पुणे)</option>
+                                        <option value="Nashik">Nashik (नाशिक)</option>
+                                        <option value="Nagpur">Nagpur (नागपूर)</option>
+                                        <option value="Kolhapur">Kolhapur (कोल्हापूर)</option>
+                                        <option value="Satara">Satara (सातारा)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('password') }}</label>
+                                    <input type="password" name="password" class="form-control" placeholder="Min 6 chars" minlength="6" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-muted">{{ t('confirm_password') }}</label>
+                                    <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" minlength="6" required>
+                                </div>
+                            </div>
+                            <input type="hidden" name="preferred_language" value="{{ current_lang }}">
+                            <button type="submit" class="btn btn-km-primary w-100 py-2 mt-4">
+                                <i class="fa-solid fa-user-plus me-1"></i> {{ t('register_btn') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function openHomeAuthTab(tab) {
+        const btn = document.getElementById(tab === 'register' ? 'homeRegisterTab' : 'homeLoginTab');
+        if (btn && window.bootstrap) {
+            bootstrap.Tab.getOrCreateInstance(btn).show();
+        }
+    }
+</script>
+
+<!-- Footer -->
+<footer class="py-4 bg-dark text-white border-top border-secondary">
+    <div class="container text-center">
+        <p class="mb-1 fw-bold">KrishiMitra AI &mdash; Precision AgTech Platform</p>
+        <small class="text-white-50">&copy; 2026 KrishiMitra AI. Built for empowerment of Indian farmers with AI, ML &amp; Satellite Intelligence.</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/km-motion.js') }}"></script>
+<script>
+    // Navbar scroll elevation
+    const nav = document.getElementById("landingNav");
+    window.addEventListener("scroll", () => {
+        if (nav) nav.classList.toggle("scrolled", window.scrollY > 20);
+    }, { passive: true });
+
+    // Interactive Hero Command Center Tabs
+    const simTabs = document.querySelectorAll("#heroSimTabs .sim-tab-btn");
+    const simPanels = document.querySelectorAll(".sim-panel");
+    let simTimer = null;
+    let simIndex = 0;
+
+    function activateSim(name) {
+        simTabs.forEach((btn, idx) => {
+            const active = btn.dataset.sim === name;
+            btn.classList.toggle("active", active);
+            if (active) simIndex = idx;
+        });
+        simPanels.forEach((p) => p.classList.toggle("active", p.id === `sim-${name}`));
+    }
+
+    simTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            clearInterval(simTimer);
+            activateSim(btn.dataset.sim);
+        });
+    });
+
+    simTimer = setInterval(() => {
+        simIndex = (simIndex + 1) % simTabs.length;
+        activateSim(simTabs[simIndex].dataset.sim);
+    }, 5200);
+
+    // Interactive Crop Switcher inside Leaf Scan Simulation
+    const cropSamples = {
+        tomato: { badge: "Tomato Leaf", conf: "96.8% Match", disease: "Early Blight Detected", tip: "Organic Neem + Copper spray recommended within 48h." },
+        wheat:  { badge: "Wheat Leaf",  conf: "98.1% Match", disease: "Healthy Leaf",          tip: "Optimal chlorophyll levels. Continue normal irrigation." },
+        rice:   { badge: "Rice Leaf",   conf: "94.5% Match", disease: "Brown Spot Alert",      tip: "Apply balanced potash & monitor field moisture." }
+    };
+    document.querySelectorAll(".sim-crop-switch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            clearInterval(simTimer);
+            const data = cropSamples[btn.dataset.crop];
+            if (!data) return;
+            document.getElementById("simCropBadge").textContent = data.badge;
+            document.getElementById("simCropConf").textContent = data.conf;
+            document.getElementById("simDiseaseName").textContent = data.disease;
+            document.getElementById("simDiseaseTip").textContent = data.tip;
+        });
+    });
+
+    // Interactive Workflow Stepper
+    const stepData = [
+        { badge: "STEP 01 • AI VISION", icon: "fa-camera-retro", title: "Instant Leaf Photo Capture", desc: "Upload any leaf image and our TensorFlow model scans 38+ crop disease patterns in under 2 seconds." },
+        { badge: "STEP 02 • TREATMENT", icon: "fa-flask-vial", title: "Dual Organic & Chemical Plans", desc: "Receive clear dosage instructions, preventive care, and localized guidance in Marathi, Hindi, or English." },
+        { badge: "STEP 03 • SATELLITE", icon: "fa-satellite-dish", title: "Sentinel-2 NDVI Farm Mapping", desc: "Draw your field polygon on the interactive map to detect water stress and crop vigor anomalies." },
+        { badge: "STEP 04 • MANDI ML", icon: "fa-chart-line", title: "7-Day Mandi Price Forecasting", desc: "Compare nearby APMC markets and time your harvest sale using ML-powered price trends." }
+    ];
+    document.querySelectorAll("#workflowSteps .step-pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll("#workflowSteps .step-pill-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const s = stepData[parseInt(btn.dataset.step, 10)];
+            if (!s) return;
+            document.getElementById("stepPreviewBadge").textContent = s.badge;
+            document.getElementById("stepPreviewIcon").className = `fa-solid ${s.icon} fa-2x text-success`;
+            document.getElementById("stepPreviewTitle").textContent = s.title;
+            document.getElementById("stepPreviewDesc").textContent = s.desc;
+        });
+    });
+</script>
+</body>
+</html>

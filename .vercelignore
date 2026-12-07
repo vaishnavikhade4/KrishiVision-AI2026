@@ -1,0 +1,9 @@
+krishi_env/
+__pycache__/
+*.pyc
+instance/
+*.db
+.env
+tests/
+static/uploads/
+models/

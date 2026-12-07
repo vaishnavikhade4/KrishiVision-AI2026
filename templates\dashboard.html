@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('dashboard') }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dash-command-hero {
+        background: radial-gradient(circle at 15% 20%, rgba(52, 211, 153, 0.22), transparent 45%),
+                    radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.16), transparent 45%),
+                    linear-gradient(135deg, #062815 0%, #0d4a2b 60%, #09341c 100%);
+        border-radius: 22px;
+        padding: 32px;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow: 0 20px 40px -15px rgba(6, 40, 21, 0.4);
+    }
+    .dash-ring-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 18px;
+        padding: 18px 20px;
+        backdrop-filter: blur(12px);
+    }
+    .dash-quick-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px 10px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid var(--km-border);
+        text-decoration: none;
+        color: var(--km-text-main);
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-align: center;
+        transition: all 0.25s var(--km-ease);
+        box-shadow: var(--km-shadow-xs);
+    }
+    .dash-quick-tile:hover {
+        transform: translateY(-4px);
+        border-color: #34d399;
+        box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.22);
+        color: #065f46;
+    }
+    .dash-quick-tile i {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Executive Command Hero -->
+<div class="dash-command-hero km-reveal">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="km-live-pill bg-dark bg-opacity-50 text-white border-success border-opacity-50">
+                    <span class="km-live-dot"></span>
+                    <span>KrishiMitra Command Center</span>
+                </span>
+                <span class="badge rounded-pill bg-white bg-opacity-10 text-white px-3 py-2">
+                    <i class="fa-solid fa-location-dot me-1 text-warning"></i> {{ district }}
+                </span>
+            </div>
+
+            <h1 class="fw-extrabold text-white mb-2" style="font-size: clamp(1.5rem, 3vw, 2.25rem);">
+                {{ t('welcome') }}, {{ user.fullname }}!
+            </h1>
+            <p class="text-white-50 mb-4" style="max-width: 620px;">{{ t('dash_subtitle') }}</p>
+
+            <div class="d-flex gap-2 gap-sm-3 flex-wrap">
+                <a href="{{ url_for('detect') }}" class="btn btn-km-primary px-4 py-2 shadow-lg">
+                    <i class="fa-solid fa-camera-retro me-2"></i> {{ t('scan_now') }}
+                </a>
+                <a href="{{ url_for('satellite') }}" class="btn btn-outline-light px-4 py-2">
+                    <i class="fa-solid fa-satellite-dish me-2"></i> Satellite NDVI
+                </a>
+                <a href="{{ url_for('assistant') }}" class="btn btn-outline-light px-4 py-2">
+                    <i class="fa-solid fa-robot me-2"></i> {{ t('farming_assistant') }}
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dash-ring-card d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <small class="text-white-50 d-block text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.06em;">Live Farm Telemetry</small>
+                    <div class="fs-3 fw-extrabold text-white mt-1">{{ weather.temp }}°C</div>
+                    <div class="small text-success fw-semibold">{{ weather.condition }} &bull; {{ weather.humidity }}% RH</div>
+                    <div class="small text-white-50 mt-1">
+                        {% if weather.provider %}
+                            <i class="fa-solid fa-signal me-1 text-success"></i> {{ weather.provider }}
+                        {% else %}
+                            <i class="fa-solid fa-cloud me-1"></i> {{ weather.city }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="text-center">
+                    <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="Weather" width="72" height="72" class="km-floating">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Module Dock -->
+<div class="row g-3 mb-4 km-reveal">
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('detect') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-microscope bg-success-subtle text-success"></i>
+            <span>Leaf Scan</span>
+        </a>
+    </div>
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('satellite') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-satellite-dish bg-info-subtle text-info"></i>
+            <span>Satellite</span>
+        </a>
+    </div>
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('weather') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-cloud-sun-rain bg-primary-subtle text-primary"></i>
+            <span>Weather</span>
+        </a>
+    </div>
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('market') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-chart-line bg-warning-subtle text-warning"></i>
+            <span>Mandi ML</span>
+        </a>
+    </div>
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('government') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-landmark bg-danger-subtle text-danger"></i>
+            <span>Schemes</span>
+        </a>
+    </div>
+    <div class="col-4 col-md-2">
+        <a href="{{ url_for('assistant') }}" class="dash-quick-tile">
+            <i class="fa-solid fa-comments bg-success-subtle text-success"></i>
+            <span>AI Chat</span>
+        </a>
+    </div>
+</div>
+
+<!-- 4 Animated KPI Stat Cards -->
+<div class="km-stat-grid mb-4">
+    <div class="km-stat-card">
+        <div class="km-stat-icon green">
+            <i class="fa-solid fa-microscope"></i>
+        </div>
+        <div class="km-stat-content">
+            <h3 data-count="{{ scan_count }}">0</h3>
+            <span>{{ t('stat_scans') }}</span>
+        </div>
+    </div>
+
+    <div class="km-stat-card blue">
+        <div class="km-stat-icon blue">
+            <i class="fa-solid fa-temperature-half"></i>
+        </div>
+        <div class="km-stat-content">
+            <h3>{{ weather.temp }}°C</h3>
+            <span>{{ weather.city }} ({{ weather.condition }})</span>
+        </div>
+    </div>
+
+    <div class="km-stat-card amber">
+        <div class="km-stat-icon amber">
+            <i class="fa-solid fa-landmark-dome"></i>
+        </div>
+        <div class="km-stat-content">
+            <h3 data-count="{{ featured_schemes | length }}" data-suffix="+">0+</h3>
+            <span>{{ t('stat_schemes') }}</span>
+        </div>
+    </div>
+
+    <div class="km-stat-card purple">
+        <div class="km-stat-icon purple">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+        <div class="km-stat-content">
+            <h3>₹2,250</h3>
+            <span>Tomato APMC Modal</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Diagnostic Launcher, Trend Chart & Recent Scans -->
+    <div class="col-lg-7">
+        <!-- AI Diagnostic Quick Launcher -->
+        <div class="km-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="km-card-title mb-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>{{ t('quick_disease_scan') }}</span>
+                </div>
+                <span class="badge bg-success-subtle text-success fw-bold px-3 py-1 rounded-pill small">
+                    Blur &amp; Leaf Guard Active
+                </span>
+            </div>
+
+            <p class="text-muted small mb-3">{{ t('quick_disease_sub') }}</p>
+
+            <div class="p-3 p-sm-4 rounded-3 border d-flex align-items-center justify-content-between flex-wrap gap-3" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border-color: #bbf7d0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="position-relative">
+                        <img src="{{ url_for('static', filename='images/sample_leaf.jpg') }}" alt="Leaf Sample" style="width: 68px; height: 68px; object-fit: cover; border-radius: 12px;" class="border border-2 border-success shadow-sm">
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success border border-white">AI</span>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-bold text-dark">Crop Leaf Diagnostic Engine</h6>
+                        <small class="text-muted d-block">Blur detection &bull; Leaf validation &bull; Dual remedies</small>
+                    </div>
+                </div>
+                <a href="{{ url_for('detect') }}" class="btn btn-km-primary px-4 py-2">
+                    <i class="fa-solid fa-arrow-right me-1"></i> {{ t('scan_now') }}
+                </a>
+            </div>
+        </div>
+
+        <!-- 5-Day Temperature & Rain Forecast Chart -->
+        <div class="km-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="km-card-title mb-0">
+                    <i class="fa-solid fa-chart-area"></i>
+                    <span>5-Day Micro-Climate Trend</span>
+                </div>
+                <a href="{{ url_for('weather') }}" class="small text-success text-decoration-none fw-bold">
+                    Full Forecast <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div style="height: 190px;">
+                <canvas id="dashWeatherChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Diagnostic History Table -->
+        <div class="km-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="km-card-title mb-0">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>{{ t('recent_predictions') }}</span>
+                </div>
+                <a href="{{ url_for('history') }}" class="small text-success text-decoration-none fw-bold">
+                    {{ t('view_all_history') }} <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if recent_predictions %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="small">{{ t('scan_date') }}</th>
+                                <th class="small">{{ t('diagnosis') }}</th>
+                                <th class="small">{{ t('confidence') }}</th>
+                                <th class="small text-end">{{ t('action') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                                <tr>
+                                    <td class="small text-muted">{{ pred.created_at.strftime('%d %b, %H:%M') }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge {% if pred.is_healthy %}bg-success-subtle text-success{% else %}bg-warning-subtle text-danger{% endif %} rounded-pill px-2 py-1">
+                                                {% if pred.is_healthy %}{{ t('healthy') }}{% else %}{{ t('diseased') }}{% endif %}
+                                            </span>
+                                            <span class="fw-bold small text-dark">{{ pred.disease_class.replace('_', ' ') }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="small fw-extrabold text-success">{{ pred.confidence }}%</span>
+                                            <div class="progress" style="width: 50px; height: 6px;">
+                                                <div class="progress-bar bg-success" style="width: {{ pred.confidence }}%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('treatment_detail', prediction_id=pred.id) }}" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                            <i class="fa-solid fa-eye me-1"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fa-solid fa-leaf text-muted opacity-25" style="font-size: 3rem;"></i>
+                    <p class="text-muted small mt-2 mb-3">{{ t('no_history_yet') }}</p>
+                    <a href="{{ url_for('detect') }}" class="btn btn-sm btn-km-outline">
+                        <i class="fa-solid fa-upload me-1"></i> {{ t('scan_now') }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Live Weather Advisories & Government Schemes -->
+    <div class="col-lg-5">
+        <!-- Weather Card -->
+        <div class="km-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="km-card-title mb-0">
+                    <i class="fa-solid fa-cloud-sun"></i>
+                    <span>{{ t('weather_summary') }} &bull; {{ weather.city }}</span>
+                </div>
+                <a href="{{ url_for('weather') }}" class="small text-success text-decoration-none fw-bold">
+                    {{ t('weather_forecast') }} <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="p-3 p-sm-4 rounded-3 mb-3 border" style="background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%); border-color: #bae6fd !important;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="display-6 fw-extrabold text-dark mb-0">{{ weather.temp }}°C</h2>
+                        <small class="text-muted fw-semibold">{{ weather.condition }} &bull; {{ t('feels_like') }} {{ weather.feels_like }}°C</small>
+                    </div>
+                    <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" alt="Weather" width="64" height="64">
+                </div>
+
+                <div class="row text-center mt-3 pt-3 border-top g-2">
+                    <div class="col-4">
+                        <small class="text-muted d-block">{{ t('humidity') }}</small>
+                        <span class="fw-bold fs-6">{{ weather.humidity }}%</span>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted d-block">{{ t('wind_speed') }}</small>
+                        <span class="fw-bold fs-6">{{ weather.wind_speed }} km/h</span>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted d-block">{{ t('rain_prob') }}</small>
+                        <span class="fw-bold fs-6">{{ weather.rain_prob }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if weather.advisories %}
+                <div class="d-flex flex-column gap-2">
+                    <div class="p-2 px-3 border rounded-3 bg-light small d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-spray-can text-success fs-5"></i>
+                        <div>
+                            <strong class="text-dark">{{ weather.advisories.spraying.title }}:</strong> {{ weather.advisories.spraying.message }}
+                        </div>
+                    </div>
+                    <div class="p-2 px-3 border rounded-3 bg-light small d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-droplet text-primary fs-5"></i>
+                        <div>
+                            <strong class="text-dark">{{ weather.advisories.irrigation.title }}:</strong> {{ weather.advisories.irrigation.message }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Featured Government Schemes -->
+        <div class="km-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="km-card-title mb-0">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>{{ t('gov_schemes') }}</span>
+                </div>
+                <a href="{{ url_for('government') }}" class="small text-success text-decoration-none fw-bold">
+                    {{ t('scheme_category_all') }} <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+                {% for scheme in featured_schemes %}
+                    <a href="{{ url_for('scheme_detail', scheme_id=scheme.id) }}" class="text-decoration-none p-3 border rounded-3 bg-white d-flex align-items-center justify-content-between shadow-xs">
+                        <div>
+                            <span class="badge bg-success-subtle text-success small mb-1">{{ scheme.category | title }}</span>
+                            <h6 class="mb-0 text-dark fw-bold" style="font-size:0.92rem;">
+                                {{ scheme.name[current_lang] if current_lang in scheme.name else scheme.name['en'] }}
+                            </h6>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-muted small"></i>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        const ctx = document.getElementById("dashWeatherChart");
+        if (!ctx || typeof Chart === "undefined") return;
+        const forecast = {{ weather.forecast | tojson if weather.forecast else '[]' }};
+        if (!forecast.length) return;
+
+        new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: forecast.map(f => f.date.slice(5)),
+                datasets: [
+                    {
+                        label: "Temp (°C)",
+                        data: forecast.map(f => f.temp),
+                        borderColor: "#10b981",
+                        backgroundColor: "rgba(16, 185, 129, 0.14)",
+                        fill: true,
+                        tension: 0.38,
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: "#059669"
+                    },
+                    {
+                        label: "Rain %",
+                        data: forecast.map(f => f.pop),
+                        borderColor: "#0284c7",
+                        borderDash: [5, 5],
+                        tension: 0.35,
+                        borderWidth: 2,
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { y: { grid: { color: "rgba(0,0,0,0.05)" } }, x: { grid: { display: false } } }
+            }
+        });
+    })();
+</script>
+{% endblock %}
